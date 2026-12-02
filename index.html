@@ -81,6 +81,12 @@
           <button id="manualBtn" type="button" class="secondary">Introducir código manual</button>
           <button id="backLoginBtn" type="button" class="secondary">Volver al login</button>
         </div>
+
+        <div style="margin-top:18px; padding:14px; background:#fff7ed; border:2px solid #fed7aa; border-radius:16px">
+          <label for="gunBarcodeInput" style="margin-top:0">Escáner de pistola USB</label>
+          <input id="gunBarcodeInput" type="text" inputmode="none" autocomplete="off" placeholder="Pulsa aquí y escanea el código" />
+          <small class="muted">Conecta la pistola USB, pulsa este campo y escanea. El producto se buscará al terminar la lectura.</small>
+        </div>
       </section>
 
       <section id="resultCard" class="card hidden">
@@ -176,6 +182,7 @@
       el("modeText").textContent = "Modo invitado: puedes escanear, buscar y hacer cuentas.";
       setStatus("Modo invitado activado.");
       renderAccount();
+      el("gunBarcodeInput").focus();
     }
 
     function entrarUsuario(){
@@ -190,6 +197,7 @@
         el("modeText").textContent = "Modo usuario ALSARA: puedes escanear, crear, editar y hacer cuentas.";
         setStatus("Modo usuario ALSARA activado.");
         renderAccount();
+        el("gunBarcodeInput").focus();
       } else {
         el("loginError").textContent = "Usuario o contraseña incorrectos.";
       }
@@ -751,6 +759,18 @@ function renderAccount(){
 
     function setupButtons(){
       el("startBtn").onclick = startScanner;
+
+      // Las pistolas USB suelen funcionar como un teclado y enviar Enter al terminar.
+      // Este campo recibe el código y reutiliza la misma búsqueda que la cámara.
+      el("gunBarcodeInput").addEventListener("keydown", function(event){
+        if(event.key === "Enter"){
+          event.preventDefault();
+          var code = el("gunBarcodeInput").value.trim();
+          el("gunBarcodeInput").value = "";
+          if(code) handleBarcode(code);
+          el("gunBarcodeInput").focus();
+        }
+      });
 
       el("stopBtn").onclick = function(){
         stopScanner();
